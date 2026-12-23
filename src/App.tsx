@@ -240,13 +240,43 @@ export default function App() {
     showToast(`Galeri diperbarui (${cloudPhotos.length} foto)`);
   };
 
-  // Auto-refresh from Supabase whenever user opens Gallery tab
+  // Auto-refresh from Supabase whenever user opens Gallery, returns to tab, or every 4s in Gallery
   useEffect(() => {
-    if (screen === 'gallery' && activeRoom && isSupabaseConfigured() && navigator.onLine) {
-      void fetchPhotosFromCloud(activeRoom.code).then((cloudPhotos) => {
-        if (cloudPhotos.length > 0) setPhotos(cloudPhotos);
-      });
-    }
+    if (!activeRoom || !isSupabaseConfigured() || !navigator.onLine) return;
+    if (screen !== 'gallery' && screen !== 'camera') return;
+
+    let cancelled = false;
+    const syncFromCloud = async () => {
+      try {
+        const cloudPhotos = await fetchPhotosFromCloud(activeRoom.code);
+        if (cancelled) return;
+        setPhotos((prev) => {
+          const likedMap = new Map(prev.map((p) => [p.id, p.likedByMe]));
+          const merged = cloudPhotos.map((cp) => ({
+            ...cp,
+            likedByMe: likedMap.get(cp.id) ?? false,
+          }));
+          // Keep unsynced local offline photos so nothing is ever lost
+          const unsyncedLocal = prev.filter((p) => !p.synced && !merged.some((m) => m.id === p.id));
+          return [...unsyncedLocal, ...merged];
+        });
+      } catch {
+        // ignore transient network errors
+      }
+    };
+
+    void syncFromCloud();
+    const intervalId = window.setInterval(() => void syncFromCloud(), 4000);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void syncFromCloud();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [screen, activeRoom?.code]);
 
   const handleJoinRoom = async (code: string, pin: string): Promise<string | null> => {

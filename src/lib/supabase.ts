@@ -182,7 +182,7 @@ export function subscribeRoomPhotos(
   if (!supabase) return null;
   const code = roomCode.toUpperCase();
   const channel = supabase
-    .channel(`room-${code}`)
+    .channel(`room-${code}-${Date.now()}`)
     .on(
       'postgres_changes',
       { event: 'INSERT', schema: 'public', table: 'photos', filter: `room_code=eq.${code}` },
