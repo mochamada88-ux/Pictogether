@@ -81,7 +81,7 @@ export function GalleryScreen({
         {/* Header */}
         <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <button className="cam-icon-btn" onClick={() => onNavigate('home')}>
+            <button className="cam-icon-btn" title="Kembali ke Kamera" onClick={() => onNavigate('camera')}>
               <ArrowLeft size={18} />
             </button>
             <div>
