@@ -1,6 +1,7 @@
 import { Camera, LayoutGrid, ArrowRight, QrCode, PlusCircle } from 'lucide-react';
 import { PartyRoom, ScreenId } from '../types';
 import { formatRetroDate } from '../lib/filters';
+import { isSupabaseConfigured } from '../lib/supabase';
 
 interface Props {
   activeRoom: PartyRoom;
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export function HomeScreen({ activeRoom, photoCount, onNavigate, onOpenPartyMode }: Props) {
+  const cloudOn = isSupabaseConfigured();
   return (
     <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
       <div className="scroll-area" style={{ padding: '24px 20px', display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -21,7 +23,9 @@ export function HomeScreen({ activeRoom, photoCount, onNavigate, onOpenPartyMode
               Pictogether
             </span>
           </div>
-          <span className="pill pill-amber">PWA READY</span>
+          <span className={`pill ${cloudOn ? 'pill-green' : 'pill-amber'}`}>
+            {cloudOn ? '● CLOUD SYNC' : 'LOKAL SAJA'}
+          </span>
         </header>
 
         {/* Tactile Camera Hero Card */}

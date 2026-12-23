@@ -79,6 +79,15 @@ create policy "Public delete pictogether photos"
   on storage.objects for delete
   using (bucket_id = 'pictogether-photos');
 
--- 5. Aktifkan Supabase Realtime untuk sinkronisasi foto instan antar HP
-alter publication supabase_realtime add table public.photos;
-alter publication supabase_realtime add table public.party_rooms;
+-- 5. Aktifkan Supabase Realtime untuk sinkronisasi foto instan antar HP (aman dijalankan ulang)
+do $$
+begin
+  alter publication supabase_realtime add table public.photos;
+exception when duplicate_object then null;
+end $$;
+
+do $$
+begin
+  alter publication supabase_realtime add table public.party_rooms;
+exception when duplicate_object then null;
+end $$;

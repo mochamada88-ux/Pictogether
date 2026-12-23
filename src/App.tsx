@@ -159,8 +159,10 @@ export default function App() {
       try {
         await upsertRoomToCloud(activeRoom);
         photo = await uploadPhotoToCloud(photo);
-      } catch {
+      } catch (err) {
         photo.synced = false;
+        const msg = err instanceof Error ? err.message : 'Upload gagal';
+        showToast(`Gagal sync: ${msg.slice(0, 42)}`);
       }
     }
 
@@ -214,13 +216,38 @@ export default function App() {
     };
     await saveRoom(room);
     if (isSupabaseConfigured() && navigator.onLine) {
-      await upsertRoomToCloud(room).catch(() => undefined);
+      try {
+        await upsertRoomToCloud(room);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Gagal simpan room';
+        showToast(`Cloud error: ${msg.slice(0, 40)}`);
+      }
     }
     setActiveRoom(room);
     setPhotos([]);
     setSelectedIds([]);
-    showToast(`Room ${code} siap dipakai!`);
+    if (!isSupabaseConfigured()) {
+      showToast(`Room ${code} dibuat (Lokal saja — .env belum diisi)`);
+    } else {
+      showToast(`Room ${code} siap dipakai!`);
+    }
   };
+
+  const handleRefreshGallery = async () => {
+    if (!activeRoom || !isSupabaseConfigured() || !navigator.onLine) return;
+    const cloudPhotos = await fetchPhotosFromCloud(activeRoom.code);
+    setPhotos(cloudPhotos);
+    showToast(`Galeri diperbarui (${cloudPhotos.length} foto)`);
+  };
+
+  // Auto-refresh from Supabase whenever user opens Gallery tab
+  useEffect(() => {
+    if (screen === 'gallery' && activeRoom && isSupabaseConfigured() && navigator.onLine) {
+      void fetchPhotosFromCloud(activeRoom.code).then((cloudPhotos) => {
+        if (cloudPhotos.length > 0) setPhotos(cloudPhotos);
+      });
+    }
+  }, [screen, activeRoom?.code]);
 
   const handleJoinRoom = async (code: string, pin: string): Promise<string | null> => {
     let found: PartyRoom | null = null;
@@ -352,6 +379,7 @@ export default function App() {
             onToggleLike={handleToggleLike}
             onDelete={handleDelete}
             onRevealRoll={() => void handleRevealRoll()}
+            onRefresh={handleRefreshGallery}
             onNavigate={setScreen}
           />
         )}
