@@ -83,6 +83,21 @@ export async function deletePhoto(id: string): Promise<void> {
   });
 }
 
+export async function clearLocalData(): Promise<void> {
+  try {
+    const db = await openDB();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction([STORE_ROOMS, STORE_PHOTOS], 'readwrite');
+      tx.objectStore(STORE_ROOMS).clear();
+      tx.objectStore(STORE_PHOTOS).clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch {
+    // ignore if IndexedDB is unavailable
+  }
+}
+
 export async function seedInitialDemo(): Promise<{ room: PartyRoom; photos: PhotoItem[] }> {
   const rooms = await getAllRooms();
   const existing = rooms.find((r) => r.code === 'KOTA26');

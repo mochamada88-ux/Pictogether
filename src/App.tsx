@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { FilterId, PartyRoom, PhotoItem, RoomMode, ScreenId } from './types';
 import { formatRetroDate } from './lib/filters';
 import {
+  clearLocalData,
   deletePhoto,
   generateRoomCode,
   getAllRooms,
@@ -35,7 +36,7 @@ export default function App() {
   const [activeRoom, setActiveRoom] = useState<PartyRoom | null>(null);
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [nickname, setNickname] = useState<string>(() => localStorage.getItem('pt_nickname') || 'Naya');
+  const [nickname, setNickname] = useState<string>('');
   const [toast, setToast] = useState<string>('');
 
   const showToast = (msg: string) => {
@@ -45,6 +46,10 @@ export default function App() {
 
   useEffect(() => {
     async function init() {
+      // Clear previous local session data on every fresh open/reload
+      localStorage.removeItem('pt_nickname');
+      await clearLocalData();
+
       const { room: demoRoom, photos: demoPhotos } = await seedInitialDemo();
       const params = new URLSearchParams(window.location.search);
       const codeFromUrl = params.get('room')?.toUpperCase();
@@ -135,7 +140,7 @@ export default function App() {
   }, [photos, activeRoom]);
 
   useEffect(() => {
-    localStorage.setItem('pt_nickname', nickname);
+    // intentionally do not persist nickname across reloads
   }, [nickname]);
 
   const handleCapture = async (dataUrl: string, filterId: FilterId) => {
