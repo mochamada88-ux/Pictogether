@@ -25,7 +25,7 @@ export function PartyRoomScreen({
   onNavigate,
 }: Props) {
   const [tab, setTab] = useState<'create' | 'join'>(initialTab);
-  const [roomTitle, setRoomTitle] = useState('Hunting Senja 2026');
+  const [roomTitle, setRoomTitle] = useState('');
   const [joinCode, setJoinCode] = useState(initialTab === 'join' ? '' : activeRoom.code);
   const [pin, setPin] = useState('');
   const [mode, setMode] = useState<RoomMode>('instant');
