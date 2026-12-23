@@ -29,15 +29,25 @@ import { CameraScreen } from './components/CameraScreen';
 import { PartyRoomScreen } from './components/PartyRoomScreen';
 import { GalleryScreen } from './components/GalleryScreen';
 import { CollageScreen } from './components/CollageScreen';
+import { InviteModal } from './components/InviteModal';
 
 export default function App() {
   const [screen, setScreen] = useState<ScreenId>('home');
+  const [collageBack, setCollageBack] = useState<ScreenId>('gallery');
+  const [showInvite, setShowInvite] = useState(false);
   const [partyTab, setPartyTab] = useState<'create' | 'join'>('create');
   const [activeRoom, setActiveRoom] = useState<PartyRoom | null>(null);
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [nickname, setNickname] = useState<string>('');
   const [toast, setToast] = useState<string>('');
+
+  const navigate = (next: ScreenId) => {
+    if (next === 'collage' && screen !== 'collage') {
+      setCollageBack(screen);
+    }
+    setScreen(next);
+  };
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -375,10 +385,10 @@ export default function App() {
           <HomeScreen
             activeRoom={activeRoom}
             photoCount={photos.length}
-            onNavigate={setScreen}
+            onNavigate={navigate}
             onOpenPartyMode={(tab) => {
               setPartyTab(tab);
-              setScreen('party');
+              navigate('party');
             }}
           />
         )}
@@ -389,7 +399,8 @@ export default function App() {
             nickname={nickname}
             photos={photos}
             onCapture={handleCapture}
-            onNavigate={setScreen}
+            onOpenInvite={() => setShowInvite(true)}
+            onNavigate={navigate}
           />
         )}
 
@@ -401,7 +412,7 @@ export default function App() {
             onUpdateNickname={setNickname}
             onCreateRoom={handleCreateRoom}
             onJoinRoom={handleJoinRoom}
-            onNavigate={setScreen}
+            onNavigate={navigate}
           />
         )}
 
@@ -415,7 +426,8 @@ export default function App() {
             onDelete={handleDelete}
             onRevealRoll={() => void handleRevealRoll()}
             onRefresh={handleRefreshGallery}
-            onNavigate={setScreen}
+            onOpenInvite={() => setShowInvite(true)}
+            onNavigate={navigate}
           />
         )}
 
@@ -424,8 +436,12 @@ export default function App() {
             activeRoom={activeRoom}
             photos={photos}
             selectedIds={selectedIds}
-            onNavigate={setScreen}
+            onBack={() => navigate(collageBack)}
           />
+        )}
+
+        {showInvite && activeRoom && (
+          <InviteModal room={activeRoom} onClose={() => setShowInvite(false)} />
         )}
 
         {toast && (

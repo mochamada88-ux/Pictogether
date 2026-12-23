@@ -8,10 +8,11 @@ interface Props {
   activeRoom: PartyRoom;
   photos: PhotoItem[];
   selectedIds: string[];
-  onNavigate: (screen: ScreenId) => void;
+  onBack: () => void;
+  onNavigate?: (screen: ScreenId) => void;
 }
 
-export function CollageScreen({ activeRoom, photos, selectedIds, onNavigate }: Props) {
+export function CollageScreen({ activeRoom, photos, selectedIds, onBack }: Props) {
   const [ratio, setRatio] = useState<CollageRatio>('9:16');
   const [template, setTemplate] = useState<CollageTemplate>('scrapbook');
   const [shuffleSeed, setShuffleSeed] = useState(0);
@@ -84,7 +85,7 @@ export function CollageScreen({ activeRoom, photos, selectedIds, onNavigate }: P
         {/* Header */}
         <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <button className="cam-icon-btn" onClick={() => onNavigate('gallery')}>
+            <button className="cam-icon-btn" onClick={onBack}>
               <ArrowLeft size={18} />
             </button>
             <h1 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: 'var(--pt-cream-500)' }}>

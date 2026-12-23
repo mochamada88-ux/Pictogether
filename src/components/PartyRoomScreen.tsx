@@ -26,7 +26,7 @@ export function PartyRoomScreen({
 }: Props) {
   const [tab, setTab] = useState<'create' | 'join'>(initialTab);
   const [roomTitle, setRoomTitle] = useState('Hunting Senja 2026');
-  const [joinCode, setJoinCode] = useState(activeRoom.code);
+  const [joinCode, setJoinCode] = useState(initialTab === 'join' ? '' : activeRoom.code);
   const [pin, setPin] = useState('');
   const [mode, setMode] = useState<RoomMode>('instant');
   const [presetId, setPresetId] = useState<FilterId>(activeRoom.presetId);
@@ -41,6 +41,15 @@ export function PartyRoomScreen({
       ? { folderId: activeRoom.driveFolderId, folderUrl: activeRoom.driveFolderUrl }
       : undefined
   );
+
+  // Sync joinCode if opened from ?room=CODE URL
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const codeFromUrl = params.get('room')?.toUpperCase();
+    if (codeFromUrl && initialTab === 'join') {
+      setJoinCode(codeFromUrl);
+    }
+  }, [initialTab]);
 
   const shareLink = `${window.location.origin}?room=${activeRoom.code}`;
 
@@ -126,7 +135,11 @@ export function PartyRoomScreen({
             return (
               <button
                 key={t}
-                onClick={() => { setTab(t); setError(''); }}
+                onClick={() => {
+                  setTab(t);
+                  setError('');
+                  if (t === 'join' && joinCode === 'KOTA26') setJoinCode('');
+                }}
                 style={{
                   padding: '10px 0',
                   borderRadius: 8,
@@ -145,52 +158,68 @@ export function PartyRoomScreen({
           })}
         </div>
 
-        {/* QR Invite Card */}
-        <div
-          style={{
-            display: 'flex',
-            gap: 14,
-            alignItems: 'center',
-            padding: 14,
-            borderRadius: 18,
-            background: 'var(--pt-charcoal-900)',
-            border: '1px solid rgba(245, 223, 176, 0.3)',
-          }}
-        >
-          {qrUrl ? (
-            <img src={qrUrl} alt="QR Code Room" style={{ width: 88, height: 88, borderRadius: 10, flexShrink: 0 }} />
-          ) : (
-            <div style={{ width: 88, height: 88, borderRadius: 10, background: 'var(--pt-cream-500)', flexShrink: 0 }} />
-          )}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 5, flex: 1 }}>
-            <span className="mono" style={{ fontSize: 10, fontWeight: 700, color: 'var(--pt-amber-500)' }}>
-              KODE ROOM · SCAN QR
-            </span>
-            <span className="mono" style={{ fontSize: 22, fontWeight: 700, letterSpacing: '0.1em', color: 'var(--pt-sand-50)' }}>
-              {activeRoom.code}
-            </span>
-            <button
-              onClick={handleCopy}
-              style={{
-                alignSelf: 'flex-start',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 5,
-                padding: '4px 10px',
-                borderRadius: 999,
-                background: 'var(--pt-charcoal-800)',
-                border: '1px solid var(--pt-charcoal-600)',
-                color: 'var(--pt-cream-500)',
-                fontSize: 11,
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              {copied ? <Check size={12} color="#4CAF6E" /> : <Copy size={12} />}
-              {copied ? 'Link Disalin!' : 'Salin Link Invite'}
-            </button>
+        {/* Info Banner on Create tab vs QR Card on Join tab */}
+        {tab === 'create' ? (
+          <div
+            style={{
+              padding: '12px 14px',
+              borderRadius: 14,
+              background: 'var(--pt-charcoal-900)',
+              border: '1px solid rgba(242, 168, 24, 0.35)',
+              fontSize: 12.5,
+              lineHeight: 1.5,
+              color: 'var(--pt-sand-200)',
+            }}
+          >
+            <strong style={{ color: 'var(--pt-amber-500)' }}>QR Code &amp; link undangan</strong> akan langsung dibuat begitu room selesai dibuat, dan bisa dibuka kapan saja dari layar <strong>Kamera</strong> maupun <strong>Galeri</strong>.
           </div>
-        </div>
+        ) : (
+          <div
+            style={{
+              display: 'flex',
+              gap: 14,
+              alignItems: 'center',
+              padding: 14,
+              borderRadius: 18,
+              background: 'var(--pt-charcoal-900)',
+              border: '1px solid rgba(245, 223, 176, 0.3)',
+            }}
+          >
+            {qrUrl ? (
+              <img src={qrUrl} alt="QR Code Room" style={{ width: 80, height: 80, borderRadius: 10, flexShrink: 0 }} />
+            ) : (
+              <div style={{ width: 80, height: 80, borderRadius: 10, background: 'var(--pt-cream-500)', flexShrink: 0 }} />
+            )}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 5, flex: 1 }}>
+              <span className="mono" style={{ fontSize: 10, fontWeight: 700, color: 'var(--pt-amber-500)' }}>
+                ROOM AKTIF SAAT INI
+              </span>
+              <span className="mono" style={{ fontSize: 20, fontWeight: 700, letterSpacing: '0.1em', color: 'var(--pt-sand-50)' }}>
+                {activeRoom.code}
+              </span>
+              <button
+                onClick={handleCopy}
+                style={{
+                  alignSelf: 'flex-start',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 5,
+                  padding: '4px 10px',
+                  borderRadius: 999,
+                  background: 'var(--pt-charcoal-800)',
+                  border: '1px solid var(--pt-charcoal-600)',
+                  color: 'var(--pt-cream-500)',
+                  fontSize: 11,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                {copied ? <Check size={12} color="#4CAF6E" /> : <Copy size={12} />}
+                {copied ? 'Link Disalin!' : 'Salin Link'}
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Form Fields */}
         <div className="field">
@@ -352,7 +381,7 @@ export function PartyRoomScreen({
         )}
 
         <button className="btn btn-primary" onClick={handleSubmit}>
-          Masuk &amp; Mulai Hunting
+          {tab === 'create' ? 'Buat Room & Mulai Hunting' : 'Gabung & Buka Kamera'}
         </button>
       </div>
 

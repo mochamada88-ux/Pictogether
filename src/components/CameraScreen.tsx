@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Settings, ImagePlus, RefreshCw, Zap, Grid3x3, Timer } from 'lucide-react';
+import { Settings, ImagePlus, RefreshCw, Zap, Grid3x3, Timer, QrCode } from 'lucide-react';
 import { FilterId, PartyRoom, PhotoItem, ScreenId } from '../types';
 import {
   FILTER_PRESETS,
@@ -14,10 +14,11 @@ interface Props {
   nickname: string;
   photos: PhotoItem[];
   onCapture: (dataUrl: string, filterId: FilterId) => Promise<void>;
+  onOpenInvite: () => void;
   onNavigate: (screen: ScreenId) => void;
 }
 
-export function CameraScreen({ activeRoom, nickname, photos, onCapture, onNavigate }: Props) {
+export function CameraScreen({ activeRoom, nickname, photos, onCapture, onOpenInvite, onNavigate }: Props) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -35,6 +36,11 @@ export function CameraScreen({ activeRoom, nickname, photos, onCapture, onNaviga
   const [busy, setBusy] = useState(false);
 
   const preset = getPreset(filterId);
+
+  // Sync camera filter whenever room preset changes
+  useEffect(() => {
+    setFilterId(activeRoom.presetId);
+  }, [activeRoom.code, activeRoom.presetId]);
 
   useEffect(() => {
     let active = true;
@@ -154,6 +160,9 @@ export function CameraScreen({ activeRoom, nickname, photos, onCapture, onNaviga
         <button className="cam-icon-btn" title="Pengaturan Room" onClick={() => onNavigate('party')}>
           <Settings size={18} />
         </button>
+        <button className="cam-icon-btn" title="Undang Teman (QR Code)" onClick={onOpenInvite}>
+          <QrCode size={18} />
+        </button>
         <button className="cam-icon-btn" title="Upload dari Galeri" onClick={() => fileInputRef.current?.click()}>
           <ImagePlus size={18} />
         </button>
@@ -175,7 +184,8 @@ export function CameraScreen({ activeRoom, nickname, photos, onCapture, onNaviga
 
       {/* Room Status Pill */}
       <button
-        onClick={() => onNavigate('party')}
+        onClick={onOpenInvite}
+        title="Tap untuk bagikan QR Code room"
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -189,7 +199,7 @@ export function CameraScreen({ activeRoom, nickname, photos, onCapture, onNaviga
         }}
       >
         <span className="mono" style={{ fontSize: 10, fontWeight: 700, color: 'var(--pt-success)' }}>
-          ● {activeRoom.code} · @{nickname}
+          ● {activeRoom.code} · @{nickname.trim() || 'Guest'}
         </span>
         <span className="mono" style={{ fontSize: 9, fontWeight: 700, color: 'var(--pt-amber-500)' }}>
           {activeRoom.mode === 'film_roll'

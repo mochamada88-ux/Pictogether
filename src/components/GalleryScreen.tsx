@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import JSZip from 'jszip';
-import { ArrowLeft, Heart, Trash2, Check, Download, LayoutGrid, Eye, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Heart, Trash2, Check, Download, LayoutGrid, Eye, RefreshCw, QrCode } from 'lucide-react';
 import { PartyRoom, PhotoItem, ScreenId } from '../types';
 import { isSupabaseConfigured } from '../lib/supabase';
 
@@ -13,6 +13,7 @@ interface Props {
   onDelete: (id: string) => void;
   onRevealRoll: () => void;
   onRefresh: () => Promise<void>;
+  onOpenInvite: () => void;
   onNavigate: (screen: ScreenId) => void;
 }
 
@@ -25,6 +26,7 @@ export function GalleryScreen({
   onDelete,
   onRevealRoll,
   onRefresh,
+  onOpenInvite,
   onNavigate,
 }: Props) {
   const [filter, setFilter] = useState<string>('all');
@@ -94,6 +96,14 @@ export function GalleryScreen({
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <button
+              className="cam-icon-btn"
+              title="Undang Teman (QR Code)"
+              onClick={onOpenInvite}
+              style={{ width: 32, height: 32 }}
+            >
+              <QrCode size={14} />
+            </button>
             {isSupabaseConfigured() && (
               <button
                 className="cam-icon-btn"
