@@ -1,0 +1,10 @@
+{
+  "name": "Pictogether — Analog & Digicam Shared Studio",
+  "short_name": "Pictogether",
+  "description": "Filter kamera analog hingga digicam, hunting bareng di satu Google Drive, dan kolase instan siap posting.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#562717",
+  "theme_color": "#562717",
+  "orientation": "portrait"
+}

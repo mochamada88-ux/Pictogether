@@ -1,0 +1,11 @@
+{
+  "name": "Pictogether — Retro Camera & Party Room",
+  "short_name": "Pictogether",
+  "description": "Kamera digicam/analog kolaboratif, Party Room bersama, dan studio kolase siap posting.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#4A2516",
+  "theme_color": "#4A2516",
+  "orientation": "portrait",
+  "icons": []
+}
